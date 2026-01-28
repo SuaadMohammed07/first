@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>استمارة التأمل المهني - الثانوية الثانية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Cairo,Tahoma,sans-serif;background:#f6f7fb;margin:0;color:#222}
+header{background:#3f51b5;color:#fff;padding:20px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;font-size:14px}
+main{max-width:900px;margin:20px auto;padding:0 15px 40px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{margin:0 0 12px;font-size:18px;color:#3f51b5}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;font-size:15px}
+.question{margin-bottom:18px}
+.question-title{font-size:16px;margin-bottom:8px}
+.options{display:flex;gap:25px;font-size:15px;flex-wrap:wrap}
+.options input{accent-color:#3f51b5}
+.comment input{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd}
+button{border:none;border-radius:30px;padding:10px 22px;font-size:15px;background:#3f51b5;color:#fff;cursor:pointer}
+.footer{text-align:center;margin-top:40px;color:#555;font-size:14px}
+@media print{select,button{display:none}}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>استمارة التأمل المهني</h1>
+  <p>مدرسة الثانوية الثانية</p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>اختر المحور</h2>
+  <select id="axis">
+    <option value="">— اختر المحور —</option>
+    <option value="duties">أداء الواجبات الوظيفية</option>
+    <option value="strategies">استراتيجيات التدريس</option>
+    <option value="classroom">الإدارة الصفية</option>
+  </select>
+</div>
+
+<div class="card">
+  <h2 id="title">لم يتم اختيار محور</h2>
+  <div id="questions"></div>
+  <button onclick="window.print()">💾 حفظ PDF / 🖨️ طباعة</button>
+</div>
+
+<div class="footer">إعداد وتنفيذ : لجنة التميز</div>
+
+</main>
+
+<script>
+const data={
+duties:["أطبق الأنظمة والتعليمات.","ألتزم بالسلوك الوظيفي."],
+strategies:["أنوع في استراتيجيات التدريس.","أطبق التعلم النشط."],
+classroom:["أضبط السلوك داخل الصف.","أدير وقت الحصة بفعالية."]
+};
+
+const saved={};
+let current="";
+
+document.getElementById("axis").onchange=function(){
+ if(current) save();
+ current=this.value;
+ render();
+};
+
+function save(){
+ saved[current]=[];
+ data[current].forEach((_,i)=>{
+  const r=document.querySelector(`input[name="${current}_${i}"]:checked`);
+  const c=document.getElementById(`c_${current}_${i}`);
+  saved[current].push({v:r?r.value:"",c:c.value});
+ });
+}
+
+function render(){
+ const q=document.getElementById("questions");
+ const t=document.getElementById("title");
+ q.innerHTML="";
+ if(!current){t.textContent="لم يتم اختيار محور";return;}
+ t.textContent=current;
+ data[current].forEach((text,i)=>{
+  const s=saved[current]?.[i]||{};
+  q.innerHTML+=`
+  <div class="question">
+   <div class="question-title">${text}</div>
+   <div class="options">
+    <label><input type="radio" name="${current}_${i}" value="دائمًا" ${s.v=="دائمًا"?"checked":""}> دائمًا</label>
+    <label><input type="radio" name="${current}_${i}" value="أحيانًا" ${s.v=="أحيانًا"?"checked":""}> أحيانًا</label>
+    <label><input type="radio" name="${current}_${i}" value="أبدًا" ${s.v=="أبدًا"?"checked":""}> أبدًا</label>
+   </div>
+   <div class="comment"><input id="c_${current}_${i}" value="${s.c||""}" placeholder="تعليق إضافي"></div>
+  </div>`;
+ });
+}
+</script>
+
+</body>
+</html>
+add code
